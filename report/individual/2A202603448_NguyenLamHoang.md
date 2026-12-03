@@ -5,8 +5,8 @@
 - Họ và tên: Nguyễn Lâm Hoàng
 - MSSV: 2A202603448
 - Lớp: L3/L4
-- Repo bài nộp: `hoangnguyenai/K5-L3L4-Track2-DAY19-NguyenLamHoang-2A202603448-Lakehouse-AI-Data`
-- Commit được nộp: `039616e` (code và bằng chứng kiểm thử).
+- Repo bài nộp: [K5-L3L4-Track2-DAY19-NguyenLamHoang-2A202603448-Lakehouse-AI-Data](https://github.com/hoangnguyenai/K5-L3L4-Track2-DAY19-NguyenLamHoang-2A202603448-Lakehouse-AI-Data)
+- Commit được nộp: `d92a70380287a21b536a9a4685bf996d3400bd8d` (code, bằng chứng kiểm thử và báo cáo).
 - Python, hệ điều hành và phiên bản dependency thực tế: Python 3.12.10, Windows 10 (build 19045), NumPy 2.0.2 và pytest 8.4.2.
 
 ## 2. Tóm tắt cách làm
