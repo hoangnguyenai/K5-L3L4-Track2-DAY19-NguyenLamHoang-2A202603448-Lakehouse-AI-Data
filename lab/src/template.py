@@ -324,23 +324,30 @@ def run_partition_pruning_drill(warehouse_dir: Optional[Path] = None) -> Dict[st
 # STRETCH S1 (Bonus / Integrated): Iceberg v2 -> v3 Upgrade Drill (Puffin DV + _row_id)
 # =============================================================================
 def run_v2_to_v3_upgrade_drill(warehouse_dir: Optional[Path] = None) -> Dict[str, Any]:
-    """TODO 7: Start with a format-version=2 table, commit snap_v2, upgrade to format-version=3,
+    """Start with a format-version=2 table, commit snap_v2, upgrade to format-version=3,
     perform a logical delete (writing a JSON sidecar simulating a deletion vector) creating snap_v3,
     and verify Time Travel works across BOTH v2 and v3 snapshots.
     """
-    _ = warehouse_dir
+    catalog = _open_catalog(warehouse_dir)
+    table = catalog.create_table("logix.policy_v2_to_v3", format_version=2)
+    snap_v2, _ = table.append_rows(_load_rows(CORPUS_V1))
+    table.upgrade_to_v3()
+    snap_v3 = table.logical_delete(["CHUNK-SLA-04B"])
+
+    v2_rows = table.read_rows(snapshot_id=snap_v2)
+    v3_rows = table.read_rows(snapshot_id=snap_v3)
     return {
-        "format_version_after_upgrade": 2,
-        "v2_snapshot_count": 0,
-        "v3_snapshot_count": 0,
-        "puffin_dv_created": False,
-        "row_ids_present": False,
+        "format_version_after_upgrade": table.format_version,
+        "v2_snapshot_count": len(v2_rows),
+        "v3_snapshot_count": len(v3_rows),
+        "puffin_dv_created": any(path.is_file() for path in (table.table_dir / "puffin").glob("dv-*.json")),
+        "row_ids_present": bool(v3_rows) and all(row.get("_row_id") is not None for row in v3_rows),
     }
 
 
 def main() -> None:
-    """Smoke runner so the starter executes cleanly out of the box (Gate G7)."""
-    print("=== LAB 19 Smoke Run (Starter Template) ===")
+    """Run the core and stretch drills in separate temporary warehouses."""
+    print("=== LAB 19 Smoke Run ===")
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         m1 = run_time_travel_proof(base / "m1")
@@ -361,7 +368,6 @@ def main() -> None:
         print(f"[M5 Partition Pruning]  files_pruned={m5['files_pruned']}")
         s1 = run_v2_to_v3_upgrade_drill(base / "s1")
         print(f"[S1 Iceberg v2 -> v3]   format_version={s1['format_version_after_upgrade']}")
-    print("Starter template ran cleanly without crashing. Now complete TODO 1-7!")
 
 
 if __name__ == "__main__":
